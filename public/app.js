@@ -27,4 +27,11 @@ async function atualizarMensagens() {
       conteudo.textContent = mensagem.texto;
       li.append(meta, conteudo);
       lista.append(li);
-    }}
+    }
+    conexao.textContent = `Online * ${mensagens.length} mensagens`;
+     catch (erro) {
+        conexao.textContent = 'Conexão Indisponivel!!!'
+        aviso.textContent = erro.message;
+     }
+    }
+    
