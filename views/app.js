@@ -1,16 +1,3 @@
-// ========================================================================
-// SELEÇÃO DE ELEMENTOS DA TELA
-// ========================================================================
-
-const lista = document.querySelector("#lista");
-const aviso = document.querySelector("#aviso");
-
-const form = document.querySelector("#form") || document.querySelector("#formulario");
-
-// ========================================================================
-// BUSCAR MENSAGENS E LISTAR NO MEIO DA TELA
-// ========================================================================
-
 async function carregarMensagens() {
     try {
         const resposta = await fetch("/mensagens");
@@ -28,3 +15,11 @@ async function carregarMensagens() {
             lista.append(itemVazio);
             return;
         }
+
+    } catch (erro) {
+        console.error(erro);
+        if (aviso) {
+            aviso.textContent = "Erro ao carregar mensagens.";
+        }
+    }
+}

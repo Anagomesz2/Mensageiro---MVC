@@ -2,52 +2,52 @@
 import express from "express";
 
 // - [SPRINT 04- HERDADO] -
-import {lerMensagens, salvarMensagens} from "./store.js";
+import { lerMensagens, salvarMensagens } from "./models/mensagemModel.js";
 
 const app = express();
-const PORT = 3000;
+const PORT = 3100;
 
-// [SPRINT 05 - NOVO: recebimento de dados por POST] -
-
-import { lerMensagens, salvarMensagens } from "./store.js";
-
-//Recebendo JSON do navegador ou de um cliente HTP.
-app.use(expresse.json());
+//Recebendo JSON do navegador ou de um cliente HTTP.
+app.use(express.json());
 
 //Serializa gravações dentro deste único processo Node.js
 let fila = Promise.resolve();
-app.post("/mesegens", (req, res) => {
-    const {usuario, texto} = req.body ?? {};
-    if (typeof usuario == "string" || !usuario.trim() ||
-typeof texto !== "string" || !texto.trim()) {
-    return res.status (400).json ({ erro: "Informe usuário e mensagem."});
-}
- if (usuario.trim().length > 40 || texto.trim().length > 500) {
-    return res.status(400).json({ erro: "Nome ou mensagem muito longos."});
- }
- const tarefa = fila.then(async() => {
-    const lista = await lerMensagens();
-    const id = lista.reduce(((maior, m) => Math.maxmaior, Number(m.i) || 0), 0)  + 1;
-    const nova = { id, usuario: usuario.trim(), texto: texto.trim(), data: new Date().toISOString() };
-    await salvarMensagens([...lista, nova]);
-    return nova;
- });
- fila = tarefa.cath(() =>{});
- tarefa.then(nova => res.status(201).json(nove)).cath(erro => {
-    console.error(erro);
-    escape.status(500).json({ erro: "Não foi possível salvar a mensagem"});
- });
 
- // -[SPRINT 01 - ROTAS HERDADAS: /, /status, /sobre] -
- // rotas da sprint 01 - continuam disponíveis.
+app.post("/mensagens", (req, res) => {
+    const { usuario, texto } = req.body ?? {};
+    if (
+        typeof usuario !== "string" || !usuario.trim() ||
+        typeof texto !== "string" || !texto.trim()
+    ) {
+        return res.status(400).json({ erro: "Informe usuário e mensagem." });
+    }
+    if (usuario.trim().length > 40 || texto.trim().length > 500) {
+        return res.status(400).json({ erro: "Nome ou mensagem muito longos." });
+    }
+    const tarefa = fila.then(async () => {
+        const lista = await lerMensagens();
+        const id = lista.reduce((maior, m) => Math.max(maior, Number(m.id) || 0), 0) + 1;
+        const nova = { id, usuario: usuario.trim(), texto: texto.trim(), data: new Date().toISOString() };
+        await salvarMensagens([...lista, nova]);
+        return nova;
+    });
+    fila = tarefa.catch(() => {});
+    tarefa.then(nova => res.status(201).json(nova)).catch(erro => {
+        console.error(erro);
+        res.status(500).json({ erro: "Não foi possível salvar a mensagem" });
+    });
+});
 
- app.get("/", (req, res) => res.send("Servidor rodando! 🚀"));
+// -[SPRINT 01 - ROTAS HERDADAS: /, /status, /sobre] -
+// rotas da sprint 01 - continuam disponíveis.
 app.get("/status", (req, res) => res.json({ status: "online", sprint: 5 }));
 app.get("/sobre", (req, res) => res.send("Mensageiro Local com Node.js, Express e ES Modules."));
 
 //[SPRINT 06 - NOVO :  interface web e arquivos estaticos] -
-//a rota GET / agora entrega pulbic/index.html em vez da mensagem fixa.
+//a rota GET / agora entrega public/index.html em vez da mensagem fixa.
 app.use(express.static("public"));
+
+app.get("/", (req, res) => res.send("Servidor rodando! 🚀"));
 
 // — [SPRINT 04 - ROTAS HERDADAS] —
 app.get("/mensagens", async (req, res) => {
@@ -76,7 +76,6 @@ app.get("/total-mensagens", async (req, res) => {
 });
 
 // — [SPRINT 01 — SERVIDOR: iniciado na porta 3000; mantido ao longo das aulas] —
-
 app.listen(PORT, () => {
     console.log(`Servidor em http://localhost:${PORT}`);
 });
